@@ -71,7 +71,11 @@ class _AddeventState extends State<Addevent> {
           backgroundColor: Colors.red,
         ),
       );
-    } else if (formkey.currentState!.validate()) {
+      return;
+    }
+
+    if (formkey.currentState!.validate()) {
+      print('1');
       Event event = Event(
         dateTime: selectdate!,
         description: discreptioncontroller.text,
@@ -80,19 +84,23 @@ class _AddeventState extends State<Addevent> {
         time: formatedtime,
         title: titlecontroller.text,
       );
-      Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Event Is Added Successfully'.tr()),
-          backgroundColor: Colors.green,
-        ),
-      );
-      var result = await Firebaseutiles.addEventToFireStore(event);
+      print('2');
 
-      if (!result) {
+      try {
+        await FirebaseUtiles.addEventToFireStore(event);
+        print('3');
+        Navigator.pop(context);
+        print('4');
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error Occured'.tr()),
+            content: Text('Event Is Added Successfully'.tr()),
+            backgroundColor: Colors.green,
+          ),
+        );
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error Occurred'.tr()),
             backgroundColor: Colors.red,
           ),
         );

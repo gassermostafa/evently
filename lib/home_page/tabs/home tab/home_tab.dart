@@ -135,7 +135,7 @@ class _HomeTabState extends State<HomeTab> {
         children: [
           Expanded(
             child: StreamBuilder(
-              stream: Firebaseutiles.getEventsCollection().snapshots(),
+              stream: FirebaseUtiles.getEventsCollection().snapshots(),
               builder: (context, asyncSnapshot) {
                 if (asyncSnapshot.hasData) {
                   return ListView.separated(

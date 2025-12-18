@@ -21,27 +21,28 @@ class Event {
     this.isFavorite = false,
   });
 
-  Event.fromFireStore(Map<String, dynamic> data)
+  // 👇 IMPROVED: Added null safety checks (??)
+  Event.fromFireStore(Map<String, dynamic> data, String docId)
       : this(
-    id: data['id'] ?? '',
+    id: docId,
+    // If 'image' is null, use empty string ''
     image: data['image'] ?? '',
     title: data['title'] ?? '',
     description: data['description'] ?? '',
     eventName: data['eventName'] ?? '',
-    dateTime: data['dateTime'] != null
-        ? DateTime.fromMillisecondsSinceEpoch(data['dateTime'])
-        : DateTime.now(),
+    // Handle date carefully: check for null, default to current time or epoch 0
+    dateTime: DateTime.fromMillisecondsSinceEpoch(data['dateTime'] ?? 0),
     time: data['time'] ?? '',
     isFavorite: data['isFavorite'] ?? false,
   );
 
   Map<String, dynamic> toFireStore() {
     return {
-      'id': id,
       'image': image,
       'title': title,
       'description': description,
       'eventName': eventName,
+      // Storing as int (milliseconds) is fine
       'dateTime': dateTime.millisecondsSinceEpoch,
       'time': time,
       'isFavorite': isFavorite,
