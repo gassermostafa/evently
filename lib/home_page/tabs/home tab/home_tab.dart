@@ -1,5 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:testevent/Model/event.dart';
+import 'package:testevent/firebaseutiles.dart';
 import 'package:testevent/home_page/tabs/home%20tab/widget/eventItem.dart';
 import 'package:testevent/home_page/tabs/home%20tab/widget/event_tabItem.dart';
 import 'package:testevent/utiles/App_Assets.dart';
@@ -15,6 +17,7 @@ class HomeTab extends StatefulWidget {
 
 class _HomeTabState extends State<HomeTab> {
   int selectedindex = 0;
+
   @override
   Widget build(BuildContext context) {
     List<String> eventsNameList = [
@@ -108,11 +111,15 @@ class _HomeTabState extends State<HomeTab> {
                   },
                   tabs: eventsNameList.map((eventname) {
                     return EventTabitem(
-                      selectedtextstyle:Theme.of(context).textTheme.headlineSmall!,
-                      unselectedtextstyle: Theme.of(context).textTheme.headlineMedium!,
+                      selectedtextstyle: Theme.of(
+                        context,
+                      ).textTheme.headlineSmall!,
+                      unselectedtextstyle: Theme.of(
+                        context,
+                      ).textTheme.headlineMedium!,
                       selectedColor: Theme.of(context).focusColor,
                       isSelected:
-                          selectedindex == eventsNameList.indexOf(eventname)
+                      selectedindex == eventsNameList.indexOf(eventname)
                           ? true
                           : false,
                       eventname: eventname,
@@ -127,12 +134,28 @@ class _HomeTabState extends State<HomeTab> {
       body: Column(
         children: [
           Expanded(
-            child: ListView.separated(
-              padding: EdgeInsets.only(top: height * 0.02),
-              itemBuilder: (context, index) => Eventitem(),
-              separatorBuilder: (context, index) =>
-                  SizedBox(height: height * 0.01),
-              itemCount: 20,
+            child: StreamBuilder(
+              stream: Firebaseutiles.getEventsCollection().snapshots(),
+              builder: (context, asyncSnapshot) {
+                if (asyncSnapshot.hasData) {
+                  return ListView.separated(
+                    padding: EdgeInsets.only(top: height * 0.02),
+                    itemBuilder: (context, index) {
+                      Event event = asyncSnapshot.data!.docs[index].data();
+
+                      return Eventitem(event: event);
+                    },
+                    separatorBuilder: (context, index) =>
+                        SizedBox(height: height * 0.01),
+                    itemCount: asyncSnapshot.data!.docs.length,
+                  );
+                }
+                return Center(
+                  child: CircularProgressIndicator(
+                    color: Theme.of(context).primaryColor,
+                  ),
+                );
+              },
             ),
           ),
         ],

@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -72,7 +71,7 @@ class _AddeventState extends State<Addevent> {
           backgroundColor: Colors.red,
         ),
       );
-    } else if (formkey.currentState?.validate() == true) {
+    } else if (formkey.currentState!.validate()) {
       Event event = Event(
         dateTime: selectdate!,
         description: discreptioncontroller.text,
@@ -81,22 +80,20 @@ class _AddeventState extends State<Addevent> {
         time: formatedtime,
         title: titlecontroller.text,
       );
-      Firebaseutiles.addEventToFireStore(
-        event,
-      ).timeout(Duration(microseconds: 500));
+      Navigator.pop(context);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Event Is Added Successfully'.tr()),
+          backgroundColor: Colors.green,
+        ),
+      );
       var result = await Firebaseutiles.addEventToFireStore(event);
-      if (result) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Event Is Added Successfully'.tr()),
-            backgroundColor: Colors.green,
-          ),
-        );
-      } else {
+
+      if (!result) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error Occured'.tr()),
-            backgroundColor: AppColors.redcolor,
+            backgroundColor: Colors.red,
           ),
         );
       }
@@ -106,6 +103,7 @@ class _AddeventState extends State<Addevent> {
   @override
   Widget build(BuildContext context) {
     var themeprovider = Provider.of<Appthemeprovider>(context);
+
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
     return Scaffold(
@@ -168,6 +166,12 @@ class _AddeventState extends State<Addevent> {
                 ),
                 SizedBox(height: height * 0.02),
                 CustomTextFormField(
+                  validator: (p0) {
+                    if (p0 == null || p0.isEmpty) {
+                      return 'Title must not be empty'.tr();
+                    }
+                    return null;
+                  },
                   hintstyle: Theme.of(context).textTheme.titleMedium,
                   colorborderSide: Theme.of(context).cardColor,
                   controller: titlecontroller,
@@ -184,6 +188,12 @@ class _AddeventState extends State<Addevent> {
                 ),
                 SizedBox(height: height * 0.02),
                 CustomTextFormField(
+                  validator: (p0) {
+                    if (p0 == null || p0.isEmpty) {
+                      return 'Title must not be empty'.tr();
+                    }
+                    return null;
+                  },
                   hintstyle: Theme.of(context).textTheme.titleMedium,
                   colorborderSide: Theme.of(context).cardColor,
                   controller: discreptioncontroller,
@@ -194,7 +204,7 @@ class _AddeventState extends State<Addevent> {
                 Datetime(
                   choosedateortime: selectdate == null
                       ? 'choose date'.tr()
-                      : formateddate = DateFormat('yMd').format(selectdate!),
+                      : formateddate,
 
                   // '${selectdate!.day}/${selectdate!.month}/${selectdate!.year}',
                   choosedateortimeclick: chooseDate,
@@ -276,8 +286,11 @@ class _AddeventState extends State<Addevent> {
       firstDate: DateTime.now(),
       lastDate: DateTime.now().add(Duration(days: 365)),
     );
-    selectdate = chooseDate;
-    setState(() {});
+    if (chooseDate != null) {
+      selectdate = chooseDate;
+      formateddate = DateFormat('yMd').format(chooseDate);
+      setState(() {});
+    }
   }
 
   Future<void> chooseTime() async {
@@ -285,8 +298,10 @@ class _AddeventState extends State<Addevent> {
       context: context,
       initialTime: TimeOfDay.now(),
     );
-    selecttime = chooseTime;
-    formatedtime = selecttime!.format(context);
-    setState(() {});
+    if (chooseTime != null) {
+      selecttime = chooseTime;
+      formatedtime = selecttime!.format(context);
+      setState(() {});
+    }
   }
 }

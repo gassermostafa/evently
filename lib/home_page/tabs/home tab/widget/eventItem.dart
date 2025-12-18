@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:testevent/Model/event.dart';
 import 'package:testevent/utiles/App_Assets.dart';
 import 'package:testevent/utiles/App_Colors.dart';
 import 'package:testevent/utiles/App_styles.dart';
@@ -7,8 +8,8 @@ import '../../../../Providers/AppThemeProvider.dart';
 import '../../../HomeScreen.dart';
 
 class Eventitem extends StatelessWidget {
-  Eventitem({super.key});
-
+  const Eventitem({super.key, this.event});
+  final Event? event;
   @override
   Widget build(BuildContext context) {
     var themeprovider = Provider.of<Appthemeprovider>(context);
@@ -43,9 +44,11 @@ class Eventitem extends StatelessWidget {
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: AppColors.primarycolor),
         image: DecorationImage(
-          image: AssetImage(themeprovider.appTheme == ThemeMode.dark
-              ? imageDarkList[selectedindex]
-              : imageList[selectedindex],),
+          image: AssetImage(
+            themeprovider.appTheme == ThemeMode.dark
+                ? imageDarkList[selectedindex]
+                : imageList[selectedindex],
+          ),
           fit: BoxFit.fill,
         ),
       ),
@@ -91,9 +94,14 @@ class Eventitem extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(child: Text('this is holiday', style: AppStyles.bold14B)),
+                Expanded(
+                  child: Text(
+                    event?.title ?? 'No Title',
+                    style: AppStyles.bold14B,
+                  ),
+                ),
                 InkWell(
-                  onTap: (){},
+                  onTap: () {},
                   child: Image.asset(
                     AppAssets.favorite,
                     color: AppColors.primarycolor,

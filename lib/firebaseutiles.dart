@@ -12,11 +12,29 @@ class Firebaseutiles {
     );
   }
 
+  // static clearCollection() async {
+  //   List events = await FirebaseFirestore.instance
+  //       .collection(Event.collectionName)
+  //       .withConverter<Event>(
+  //         fromFirestore: (snapshot, options) =>
+  //             Event.fromFireStore(snapshot.data()!),
+  //         toFirestore: (event, options) => event.toFireStore(),
+  //       )
+  //       .get()
+  //       .then((value) => value.docs);
+  //   for (var element in events) {
+  //     element.reference.delete();
+  //   }
+  // }
+
   static Future<bool> addEventToFireStore(Event event) async {
     try {
-      await FirebaseFirestore.instance
+      final store = FirebaseFirestore.instance;
+
+      final docRef = await store
           .collection(Event.collectionName)
           .add(event.toFireStore());
+      await docRef.update({'id': docRef.id});
       return true;
     } catch (e) {
       return false;
